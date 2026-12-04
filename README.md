@@ -8,3 +8,4 @@ Bash utility app to manage Juniper EX3300 family of switches. Specifically I use
 5) Plug power into the AP. It should see the wired connection as it boots up.
 6) Check the AP settings in Google Home. It should show "wired"
 7)  
+<img width="504" height="504" alt="juniperManager" src="https://github.com/user-attachments/assets/a6abb7e7-6527-4bd7-ad4a-c09b7f4586ec" />
