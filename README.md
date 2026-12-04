@@ -1,5 +1,5 @@
 # junipermanager
-Bash utility app I created to manage Juniper EX3300 family of switches. Specifically I use this to make some switch ports "dumb" so that those ports don't block Spanning Tree Protocol STP packets. My Nest mesh access points use STP and can't handle being hardwired if that is blocked. The script makes it simple to apply or remove all of those changes to ports on the switch. My Nest wifi access points now work fine so long as I set them up in the right sequence:
+Bash utility app I created to manage Juniper EX3300 family of switches. Specifically I use this to make some switch ports "dumb" so that those ports don't block Spanning Tree Protocol STP packets. Nest mesh access points use STP and can't handle being hardwired if that is blocked. The script makes it simple to apply or remove all of those changes to ports on the switch. My Nest wifi access points now work fine so long as I set them up in the right sequence:
 1) Factory reset. Hold down the bottom button until solid yellow then let go. Once it flashes blue it is ready to configure.
 3) Don't connect ethernet. Join the AP wirelessly with the Google Home app to the network, while right next to the base router point
 4) Once connected let it settle out for a few minutes, then unplug it
