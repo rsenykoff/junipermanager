@@ -4,8 +4,10 @@ Bash utility app to manage Juniper EX3300 family of switches. Specifically I use
 2) Don't connect ethernet. Join the AP wirelessly to the network while right next to the base router point
 3) Once connected let it settle out for a few minutes, then unplug it
 4) Use JuniperManager to Flush MAC & ARP Caches
-6) Plug the ethernet cable into the upstream port labeled with a globe.
+5) Use JuniperManager to Toggle On "Dumb Mode" on the physical port the AP will hang off of
+6) The AP does not have to be directly connected, it can reside on a secondary switch that hangs off the "dumb" port
+7) Plug the ethernet cable into the upstream port labeled with a globe.
 5) Plug power into the AP. It should see the wired connection as it boots up.
 6) Check the AP settings in Google Home. It should show "wired"
-7)  
+7) What's not to like about animated ASCII art?
 <img width="504" height="504" alt="juniperManager" src="https://github.com/user-attachments/assets/a6abb7e7-6527-4bd7-ad4a-c09b7f4586ec" />
