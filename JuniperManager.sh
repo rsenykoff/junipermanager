@@ -4,7 +4,7 @@
 set -u
 
 SWITCH_USER="root"
-SWITCH_IP="192.168.1.2"
+SWITCH_IP="192.168.86.2"
 CTRL_SOCKET="/tmp/juniper_ssh_ctrl_$$"
 THEME_FILE="${HOME:-/tmp}/.juniper-ports.theme"
 DEFAULT_THEME="juniper"
@@ -597,6 +597,7 @@ toggle_dumb_port() {
     while IFS= read -r line; do
       if [[ -n "$line" ]]; then
         local del_line="${line/#set /delete }"
+        del_line="${del_line% disable}"
         del_cmds+=("$del_line")
         echo "  $del_line"
       fi
