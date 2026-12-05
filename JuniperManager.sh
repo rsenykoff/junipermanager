@@ -4,7 +4,7 @@
 set -u
 
 SWITCH_USER="root"
-SWITCH_IP="192.168.86.2"
+SWITCH_IP="192.168.1.2"
 CTRL_SOCKET="/tmp/juniper_ssh_ctrl_$$"
 THEME_FILE="${HOME:-/tmp}/.juniper-ports.theme"
 DEFAULT_THEME="juniper"
