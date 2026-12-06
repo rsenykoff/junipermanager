@@ -16,4 +16,5 @@ Juniper Switch Manager to make Nest Wifi mesh networking work over wired backhau
 7) Huzzah!
 8) What's not to like about animated ASCII art?
 Tested on Pop!_OS 22.04 (Linux)
-<img width="504" height="504" alt="juniperManager" src="https://github.com/user-attachments/assets/a6abb7e7-6527-4bd7-ad4a-c09b7f4586ec" />
+<img width="496" height="755" alt="Screenshot from 2026-12-06 11-55-08" src="https://github.com/user-attachments/assets/38b998ae-b03c-403e-97fb-c1b8a7cfdbc4" />
+
