@@ -3,9 +3,12 @@
 # Interactive Juniper EX3300 Port & Health Manager (Arrow-Key UI + 11 Themes + Animated Banner)
 set -u
 
-SWITCH_USER="root"
-SWITCH_IP="192.168.1.2"
+SWITCH_USER=""
+SWITCH_IP=""
+SAVED_USER=""
+SAVED_IP=""
 CTRL_SOCKET="/tmp/juniper_ssh_ctrl_$$"
+CONFIG_FILE="${HOME:-/tmp}/.juniperManager"
 THEME_FILE="${HOME:-/tmp}/.juniper-ports.theme"
 DEFAULT_THEME="juniper"
 SKIP_ANIM=0
@@ -391,9 +394,100 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# Trim leading and trailing whitespace
+trim_ws() {
+  local s="$1"
+  s="${s#"${s%%[![:space:]]*}"}"
+  s="${s%"${s##*[![:space:]]}"}"
+  printf "%s" "$s"
+}
+
+# Load saved connection defaults from ~/.juniperManager (safe key=value parser)
+load_config() {
+  [[ -f "$CONFIG_FILE" ]] || return 0
+  local line key value
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    [[ "$line" != *=* ]] && continue
+    key=$(trim_ws "${line%%=*}")
+    value=$(trim_ws "${line#*=}")
+    if (( ${#value} >= 2 )) && [[ ( "$value" == \"*\" && "$value" == *\" ) || ( "$value" == \'*\' && "$value" == *\' ) ]]; then
+      value="${value:1:${#value}-2}"
+    fi
+    case "$key" in
+      SWITCH_USER) SWITCH_USER="$value"; SAVED_USER="$value" ;;
+      SWITCH_IP)   SWITCH_IP="$value"; SAVED_IP="$value" ;;
+    esac
+  done < "$CONFIG_FILE"
+}
+
+# Save SWITCH_USER and SWITCH_IP to ~/.juniperManager
+save_config() {
+  {
+    printf "SWITCH_USER=%s\n" "$SWITCH_USER"
+    printf "SWITCH_IP=%s\n" "$SWITCH_IP"
+  } > "$CONFIG_FILE"
+  chmod 600 "$CONFIG_FILE" 2>/dev/null || true
+  SAVED_USER="$SWITCH_USER"
+  SAVED_IP="$SWITCH_IP"
+}
+
+# Prompt for switch username and IP, using saved dotfile defaults when available
+prompt_connection() {
+  local input_user="" input_ip=""
+
+  if [[ -n "$SWITCH_USER" ]]; then
+    read -r -p "${C_PROMPT}Switch Username [${SWITCH_USER}]: ${C_RESET}" input_user || { echo ""; exit 1; }
+    input_user=$(trim_ws "$input_user")
+    SWITCH_USER="${input_user:-$SWITCH_USER}"
+  else
+    while [[ -z "$SWITCH_USER" ]]; do
+      read -r -p "${C_PROMPT}Switch Username: ${C_RESET}" input_user || { echo ""; exit 1; }
+      input_user=$(trim_ws "$input_user")
+      if [[ -n "$input_user" ]]; then
+        SWITCH_USER="$input_user"
+      else
+        printf "%sUsername is required.%s\n" "${C_ERR}" "${C_RESET}"
+      fi
+    done
+  fi
+
+  if [[ -n "$SWITCH_IP" ]]; then
+    read -r -p "${C_PROMPT}Switch IP [${SWITCH_IP}]: ${C_RESET}" input_ip || { echo ""; exit 1; }
+    input_ip=$(trim_ws "$input_ip")
+    SWITCH_IP="${input_ip:-$SWITCH_IP}"
+  else
+    while [[ -z "$SWITCH_IP" ]]; do
+      read -r -p "${C_PROMPT}Switch IP: ${C_RESET}" input_ip || { echo ""; exit 1; }
+      input_ip=$(trim_ws "$input_ip")
+      if [[ -n "$input_ip" ]]; then
+        SWITCH_IP="$input_ip"
+      else
+        printf "%sIP address is required.%s\n" "${C_ERR}" "${C_RESET}"
+      fi
+    done
+  fi
+}
+
+# Save dotfile automatically on first setup, or offer to update when values changed
+maybe_save_config() {
+  if [[ ! -f "$CONFIG_FILE" || -z "$SAVED_USER" || -z "$SAVED_IP" ]]; then
+    save_config
+    printf "%s[OK]%s Saved defaults to %s.\n" "${C_OK}" "${C_RESET}" "$CONFIG_FILE"
+  elif [[ "$SWITCH_USER" != "$SAVED_USER" || "$SWITCH_IP" != "$SAVED_IP" ]]; then
+    local update_cfg=""
+    read -r -p "${C_PROMPT}Update saved defaults in ${CONFIG_FILE}? [y/N]: ${C_RESET}" update_cfg || true
+    if [[ "$update_cfg" =~ ^[Yy]$ ]]; then
+      save_config
+      printf "%s[OK]%s Updated defaults in %s.\n" "${C_OK}" "${C_RESET}" "$CONFIG_FILE"
+    fi
+  fi
+}
+
 # Establish a persistent master SSH connection
 connect_switch() {
-  printf "%sConnecting to Juniper switch at %s...%s\n" "${C_DIM}" "${SWITCH_IP}" "${C_RESET}"
+  printf "%sConnecting to Juniper switch at %s@%s...%s\n" "${C_DIM}" "${SWITCH_USER}" "${SWITCH_IP}" "${C_RESET}"
   if ssh -M -S "$CTRL_SOCKET" -f -N -o ConnectTimeout=5 -o ControlPersist=10m "${SWITCH_USER}@${SWITCH_IP}"; then
     printf "%s[OK]%s Connected.\n" "${C_OK}" "${C_RESET}"
   else
@@ -816,13 +910,13 @@ render_main_menu() {
 }
 
 # Main execution
+load_config
 apply_theme "$CURRENT_THEME"
 animate_banner
 
-read -r -p "${C_PROMPT}Switch IP [${SWITCH_IP}]: ${C_RESET}" input_ip
-SWITCH_IP="${input_ip:-$SWITCH_IP}"
-
+prompt_connection
 connect_switch
+maybe_save_config
 
 selected=0
 total_items=19
